@@ -3,8 +3,7 @@ const TABS = {
   produkte:     { title: "Produkte",    render: renderLib, add: true },
   kuehlschrank: { title: "Kühlschrank", render: renderFridge, add: true },
   heute:        { title: "Kalorien",    render: renderToday },
-  vorschlaege:  { title: "Rezepte",     render: renderIdeas },
-  training:     { title: "Training",    render: renderTraining, add: true }
+  vorschlaege:  { title: "Rezepte",     render: renderIdeas }
 };
 let currentTab = "produkte";
 
@@ -16,7 +15,6 @@ function showTab(tab) {
   const ab = $("addBtn");
   ab.style.display = TABS[tab].add ? "" : "none";
   if (tab === "kuehlschrank") { ab.className = "btn pill"; ab.innerHTML = `${ic("cart")} Einkaufen`; }
-  else if (tab === "training") { ab.className = "btn pill"; ab.innerHTML = activeWk ? `${ic("flame")} Weiter` : `${ic("play")} Starten`; }
   else { ab.className = "btn round"; ab.textContent = "+"; }
   const v = $("view"); v.classList.remove("anim");
   TABS[tab].render();
@@ -177,7 +175,7 @@ function closeSheet() {
   if (resume) setTimeout(startShopScan, 250);
 }
 
-$("addBtn").onclick = () => currentTab === "kuehlschrank" ? openShop() : (currentTab === "produkte" && libSeg === "mahlzeit") ? openMealEditor() : currentTab === "training" ? openStart() : openSheet();
+$("addBtn").onclick = () => currentTab === "kuehlschrank" ? openShop() : (currentTab === "produkte" && libSeg === "mahlzeit") ? openMealEditor() : openSheet();
 $("cancelBtn").onclick = closeSheet;
 $("productSheet").onclick = e => { if (e.target.id === "productSheet") closeSheet(); };
 

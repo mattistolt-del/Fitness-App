@@ -1,5 +1,5 @@
 /* ---------- Version & Update-Prüfung ---------- */
-const APP_VERSION = "59";
+const APP_VERSION = "60";
 /* Läuft die Seite in der iOS-/Android-App (Capacitor)? Dort kommen Updates über den App Store,
    nicht über die Webseite – Update-Hinweis und Service Worker bleiben dann aus. */
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -107,7 +107,7 @@ const ONB_KEY = "makro.onboarded";
 let onbStep = 0, onbData = {}, onbShown = -1;
 const LOGO_SVG = (document.querySelector(".sp-logo") || { outerHTML: "" }).outerHTML;
 const ONB_STEPS = 4;
-function shouldOnboard() { return !localStorage.getItem(ONB_KEY) && !targets && !products.length && !log.length && !workouts.length; }
+function shouldOnboard() { return !localStorage.getItem(ONB_KEY) && !targets && !products.length && !log.length; }
 function openOnboarding() {
   onbStep = 0; onbShown = -1;
   onbData = { goal: profile.goal || "halten", diet: profile.diet || "alle", sex: profile.sex || "m", age: profile.age || "", height: profile.height || "", weight: profile.weight || "", act: profile.act || 1.55 };
@@ -123,12 +123,11 @@ function renderOnb() {
   if (onbStep === 0) {
     B.innerHTML = `<div class="onb-hero">${LOGO_SVG.replace('class="sp-logo"', 'class="onb-logo"').replace(/id="sp/g, 'id="ob').replace(/url\(#sp/g, "url(#ob").replace(' class="sp-ring"', "")}</div>
       <h1>Willkommen bei Makro</h1>
-      <p class="onb-lead">Deine Ernährung, dein Vorrat und dein Training – in einer App.</p>
+      <p class="onb-lead">Weiß, was in deinem Kühlschrank ist – und was du daraus kochen kannst, passend zu deinen Makros.</p>
       <div class="onb-feats">
-        <div>${ic("flame")}<span><b>Kalorien & Makros</b><small>Barcode scannen, Mahlzeiten speichern, Ziel im Blick</small></span></div>
         <div>${ic("fridge")}<span><b>Kühlschrank</b><small>Weiß, was du hast – und was bald abläuft</small></span></div>
         <div>${ic("pot")}<span><b>Rezepte</b><small>Fitness-Gerichte aus dem, was da ist</small></span></div>
-        <div>${ic("dumbbell")}<span><b>Training</b><small>Pläne, Sätze, Rekorde</small></span></div>
+        <div>${ic("flame")}<span><b>Kalorien & Makros</b><small>Barcode scannen, Mahlzeiten speichern, Ziel im Blick</small></span></div>
       </div>`;
     $("onbNext").textContent = "Los geht's";
   } else if (onbStep === 1) {
@@ -244,12 +243,11 @@ function renderSettings() {
     <div class="set-group set-stats">
       <div><b>${products.length}</b><small>Lebensmittel</small></div><div><b>${templates.length}</b><small>Mahlzeiten</small></div>
       <div><b>${log.length}</b><small>Einträge</small></div><div><b>${Object.keys(weights).length}</b><small>Gewichte</small></div>
-      <div><b>${workouts.length}</b><small>Trainings</small></div><div><b>${kb} KB</b><small>Speicher</small></div>
+      <div><b>${products.filter(inStock).length}</b><small>Im Kühlschrank</small></div><div><b>${kb} KB</b><small>Speicher</small></div>
     </div>
     <div class="set-group">
       ${row("user", "Profil & Kalorienziel", targets ? `${fmt(targets.kcal)} kcal · ${Math.round(targets.p)} g Eiweiß` : "Noch nicht berechnet", "setProfile")}
       ${row("leaf", "Ernährungsweise", (DIETS.find(x => x[0] === (profile.diet || "alle")) || DIETS[0])[1], "setDiet")}
-      ${row("run", "Sport-Kalorien zum Tagesziel", profile.addBurn ? "An – verbrannte kcal kommen dazu" : "Aus – dein Ziel enthält schon deine Aktivität", "setBurn")}
       ${row("box", "Kühlschrank-Bilder", usePhotos() ? "Produktfotos (ohne Foto: Symbol)" : "Gezeichnete Symbole", "setPhotos")}
       ${row("moon", "Erscheinungsbild", THEMES.find(x => x[0] === curTheme())[1], "setTheme")}
       ${row("sparkles", "Einführung ansehen", "Die kurze Tour vom ersten Start", "setOnb")}
@@ -260,12 +258,11 @@ function renderSettings() {
   $("setLoad").onclick = () => { $("restoreIn").value = ""; $("restoreIn").click(); };
   $("setProfile").onclick = () => { $("setSheet").classList.remove("open"); openCalc(); };
   $("setDiet").onclick = () => { const i = DIETS.findIndex(x => x[0] === (profile.diet || "alle")); profile.diet = DIETS[(i + 1) % DIETS.length][0]; dietFilter = null; saveJSON(PROFILE_KEY, profile); renderSettings(); if (currentTab === "vorschlaege") renderIdeas(); };
-  $("setBurn").onclick = () => { profile.addBurn = !profile.addBurn; saveJSON(PROFILE_KEY, profile); renderSettings(); if (currentTab === "heute") renderToday(); };
   $("setPhotos").onclick = () => { profile.fridgePhotos = !usePhotos(); saveJSON(PROFILE_KEY, profile); renderSettings(); };
   $("setTheme").onclick = () => { const i = THEMES.findIndex(x => x[0] === curTheme()); const t = THEMES[(i + 1) % THEMES.length][0]; localStorage.setItem("makro.theme", t); applyTheme(t); renderSettings(); };
   $("setOnb").onclick = () => { $("setSheet").classList.remove("open"); openOnboarding(); };
   $("setWipe").onclick = () => {
-    if (!confirm("Wirklich ALLE Daten löschen? Produkte, Kühlschrank, Mahlzeiten, Einträge, Gewicht und Trainings sind dann weg.")) return;
+    if (!confirm("Wirklich ALLE Daten löschen? Produkte, Kühlschrank, Mahlzeiten, Einträge und Gewicht sind dann weg.")) return;
     if (!confirm("Letzte Sicherheitsabfrage: Hast du ein Backup? Löschen kann nicht rückgängig gemacht werden.")) return;
     for (const k of allKeys()) localStorage.removeItem(k);
     localStorage.removeItem(BACKUP_KEY);
@@ -282,7 +279,7 @@ $("restoreIn").onchange = () => { const f = $("restoreIn").files[0]; if (f) rest
 /* Hinweis, wenn lange kein Backup gemacht wurde (nur wenn es schon Daten gibt) */
 function updateBackupNudge() {
   const el = $("backupNudge"), last = +(localStorage.getItem(BACKUP_KEY) || 0);
-  const hasData = products.length + log.length + workouts.length + Object.keys(weights).length >= 5;
+  const hasData = products.length + log.length + Object.keys(weights).length >= 5;
   const due = hasData && (!last || Date.now() - last > 14 * 864e5);
   const snoozed = +(localStorage.getItem("makro.nudgeSnooze") || 0) > Date.now();
   el.classList.toggle("show", due && !snoozed);

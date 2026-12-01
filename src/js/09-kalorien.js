@@ -203,7 +203,7 @@ function renderToday() {
 
   if (targets) {
     const r = 56, C = 2 * Math.PI * r;
-    const goal = targets.kcal + (profile.addBurn ? burnedOn(day) : 0);
+    const goal = targets.kcal;
     const share = goal ? m.kcal / goal : 0;
     const over = share > 1.02, rest = goal - m.kcal;
     html += `<div class="card">
@@ -225,7 +225,6 @@ function renderToday() {
       ${barHTML("Eiweiß", m.p, targets.p, "var(--p)")}
       ${barHTML("Kohlenhydrate", m.c, targets.c, "var(--c)")}
       ${barHTML("Fett", m.f, targets.f, "var(--f)")}
-      ${sportLineHTML(day)}
     </div>`;
   } else {
     html += `<div class="card">

@@ -10,8 +10,9 @@ src/
   index.html        Gerüst – bindet alle Teile über <!-- @include … --> ein
   head/theme.js     Hell/Dunkel, läuft vor dem ersten Zeichnen
   styles/           CSS, nach Bereichen (Reihenfolge = Nummer, wichtig für die Kaskade)
-  html/             Startbildschirm & Tabs, Fenster, Training
+  html/             Startbildschirm & Tabs, Fenster
   js/               App-Code, nach Bereichen (01-icons … 15-app-start)
+                    (Training wurde in Version 60 entfernt – Code liegt in der Git-Geschichte)
   assets/           App-Icon
 public/sw.js        Service Worker (nur Web, in der App aus)
 public/vendor/      Scanner-Bibliothek html5-qrcode 2.3.8 (lokal statt unpkg)

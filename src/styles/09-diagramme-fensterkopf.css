@@ -1,0 +1,3 @@
+  /* Diagramme & fixierter Fensterkopf (stammen aus dem früheren Training-CSS) */
+  .chart { width: 100%; height: auto; display: block; }
+  .sheet-head { position: sticky; top: -18px; z-index: 3; background: var(--bg); margin: -18px -16px 14px; padding: 18px 16px 10px; }
