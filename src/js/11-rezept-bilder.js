@@ -1614,7 +1614,9 @@ const RA4 = (() => {
 })();
 function artURL(r) {
   if (!artCache.has(r.id)) {
-    const svg = RA4.art(r) || recipeArt(r).replace("<svg ", '<svg width="640" height="480" ');
+    let svg = RA4.art(r) || recipeArt(r).replace("<svg ", '<svg width="640" height="480" ');
+    /* Neue Rezepte ohne eigene Zeichnung: Bild aus den (Pflicht-)Zutaten zusammensetzen */
+    if (!svg) { try { svg = RA4.meal(r.id, r.art && r.art.icons ? r.art.icons.map(([k, g]) => ({ k, g })) : r.ing.filter(i => i[2] !== "o").map(([k, g]) => ({ k: ING_ICON[k], g }))); } catch (e) { svg = ""; } }
     artCache.set(r.id, "data:image/svg+xml;charset=utf-8," + svg.replace(/"/g, "'").replace(/[\r\n%#<>{}]/g, encodeURIComponent));
   }
   return artCache.get(r.id);
