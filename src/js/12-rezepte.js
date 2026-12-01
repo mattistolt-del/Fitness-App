@@ -26,8 +26,8 @@ $("rPhotoIn").onchange = () => {
 const RTYPES = { frueh: "Frühstück", haupt: "Hauptgericht", snack: "Snack", dessert: "Dessert" };
 /* Ernährungsweise aus den Zutaten ableiten (optionale Zutaten kann man weglassen) */
 const DIET_ING = {
-  meat: ["haehnchen", "pute", "hack", "rind", "schinken", "rindgulasch"], fish: ["lachs", "thunfisch", "garnelen", "fisch"],
-  dairy: ["quark", "skyr", "huettenkaese", "whey", "milch", "mozzarella", "parmesan", "feta", "halloumi", "joghurt", "kaese", "frischkaese"], egg: ["eier", "eiklar", "lasagne", "biskuit"], honey: ["honig"]
+  meat: ["haehnchen", "pute", "hack", "rind", "schinken", "rindgulasch", "wuerstchen"], fish: ["lachs", "thunfisch", "garnelen", "fisch"],
+  dairy: ["quark", "skyr", "huettenkaese", "whey", "milch", "mozzarella", "parmesan", "feta", "halloumi", "joghurt", "kaese", "frischkaese", "ricotta", "pesto"], egg: ["eier", "eiklar", "lasagne", "biskuit"], honey: ["honig"]
 };
 function recipeDiet(r) {
   const keys = r.ing.filter(i => i[2] !== "o").map(i => i[0]), has = t => keys.some(k => DIET_ING[t].includes(k));
