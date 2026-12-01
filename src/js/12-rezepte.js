@@ -71,10 +71,11 @@ function renderIdeas() {
     .filter(({ r, a }) =>
       ideaFilter === "alle" ? true :
       ideaFilter === "kochbar" ? a.missing.length === 0 :
+      ideaFilter === "reste" ? (r.rest || a.urgent.length > 0) :
       r.type === ideaFilter)
-    .sort((x, y) => (x.a.missing.length - y.a.missing.length) || (y.a.urgent.length - x.a.urgent.length) || (y.a.totals.p / y.a.totals.kcal - x.a.totals.p / x.a.totals.kcal));
+    .sort((x, y) => (ideaFilter === "reste" ? (y.a.urgent.length - x.a.urgent.length) : 0) || (x.a.missing.length - y.a.missing.length) || (y.a.urgent.length - x.a.urgent.length) || (y.a.totals.p / y.a.totals.kcal - x.a.totals.p / x.a.totals.kcal));
 
-  const filters = [["alle", "Alle"], ["kochbar", "✓ Kann ich kochen"], ["frueh", "Frühstück"], ["haupt", "Hauptgericht"], ["dessert", "Dessert"], ["snack", "Snack"]];
+  const filters = [["alle", "Alle"], ["kochbar", "✓ Kann ich kochen"], ["reste", "♻️ Reste"], ["frueh", "Frühstück"], ["haupt", "Hauptgericht"], ["dessert", "Dessert"], ["snack", "Snack"]];
   let html = `<div class="filters">${filters.map(([k, t]) => `<button data-f="${k}" class="${ideaFilter === k ? "on" : ""}">${t}</button>`).join("")}</div>
     <div class="filters diet">${ic("leaf")}${DIETS.map(([k, t]) => `<button data-df="${k}" class="${dF === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
   html += list.length ? list.map(({ r, a }) => `<div class="card recipe rc" data-r="${r.id}">
@@ -84,7 +85,7 @@ function renderIdeas() {
       <div class="tags">
         <span class="tag">${ic("bolt")} ${Math.round(a.totals.p)} g Eiweiß</span>
         <span class="tag grey">${Math.round(a.totals.c)} g K · ${Math.round(a.totals.f)} g F</span>
-        <span class="tag grey">${RTYPES[r.type]}</span>${(d => d.vegan ? `<span class="tag veg">vegan</span>` : d.veg ? `<span class="tag veg">vegetarisch</span>` : "")(recipeDiet(r))}${a.urgent.length ? `<span class="tag exp">${ic("timer")} verbraucht ${esc(a.urgent.join(", "))}</span>` : ""}
+        <span class="tag grey">${RTYPES[r.type]}</span>${r.rest ? `<span class="tag veg">♻️ Reste</span>` : ""}${(d => d.vegan ? `<span class="tag veg">vegan</span>` : d.veg ? `<span class="tag veg">vegetarisch</span>` : "")(recipeDiet(r))}${a.urgent.length ? `<span class="tag exp">${ic("timer")} verbraucht ${esc(a.urgent.join(", "))}</span>` : ""}
       </div>
       ${a.missing.length ? `<div class="miss">Fehlt: ${a.missing.map(x => x.name).join(", ")}</div>` : `<div class="have">✓ Alles da</div>`}
       </div>
