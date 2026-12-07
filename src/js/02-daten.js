@@ -83,7 +83,9 @@ const r1 = n => Math.round(n * 10) / 10;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
 function toast(msg) {
-  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  let t = $("toast");
+  if (!t) { t = document.createElement("div"); t.className = "toast"; t.id = "toast"; document.body.appendChild(t); }   // Sicherheitsnetz
+  t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2000);
 }
 
