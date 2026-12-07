@@ -219,6 +219,9 @@ Storage.prototype.setItem = function (k, v) {
   if (this === localStorage && SYNC_KEYS.has(k)) scheduleSync();
 };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") scheduleSync(300); });
+/* Solange die App sichtbar ist, regelmäßig nach Änderungen von anderen Geräten fragen */
+let SYNC_POLL_MS = 30000;
+setInterval(() => { if (isLoggedIn() && document.visibilityState === "visible" && navigator.onLine !== false && !syncing) syncNow(); }, SYNC_POLL_MS);
 window.addEventListener("online", () => scheduleSync(500));
 document.addEventListener("click", () => { if (pendingRerender && !document.querySelector(".sheet-bg.open, .onb.open")) { pendingRerender = false; try { showTab(currentTab); } catch (e) {} } }, true);
 

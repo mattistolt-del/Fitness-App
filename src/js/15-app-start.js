@@ -1,5 +1,5 @@
 /* ---------- Version & Update-Prüfung ---------- */
-const APP_VERSION = "65";
+const APP_VERSION = "66";
 /* Läuft die Seite in der iOS-/Android-App (Capacitor)? Dort kommen Updates über den App Store,
    nicht über die Webseite – Update-Hinweis und Service Worker bleiben dann aus. */
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
