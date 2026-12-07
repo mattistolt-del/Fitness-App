@@ -1,0 +1,9 @@
+  /* Konto & Sync (Einstellungen) */
+  .acc-form { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+  .acc-form > small { color: var(--muted, #888); line-height: 1.4; }
+  .acc-form input { width: 100%; box-sizing: border-box; }
+  .acc-btns { display: flex; gap: 8px; }
+  .acc-btns .btn { flex: 1; }
+  .acc-form .link { align-self: center; }
+  .acc-err { color: #c2410c; font-size: 14px; min-height: 0; }
+  .acc-err:empty { display: none; }

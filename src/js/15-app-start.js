@@ -1,5 +1,5 @@
 /* ---------- Version & Update-Prüfung ---------- */
-const APP_VERSION = "64";
+const APP_VERSION = "65";
 /* Läuft die Seite in der iOS-/Android-App (Capacitor)? Dort kommen Updates über den App Store,
    nicht über die Webseite – Update-Hinweis und Service Worker bleiben dann aus. */
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -191,9 +191,10 @@ $("onbSkip").onclick = () => { profile.diet = onbData.diet; profile.goal = onbDa
 /* ---------- Einstellungen & Backup ---------- */
 const BACKUP_KEY = "makro.lastBackup";
 const allKeys = () => { const k = []; for (let i = 0; i < localStorage.length; i++) { const n = localStorage.key(i); if (n && n.startsWith("makro.") && n !== BACKUP_KEY) k.push(n); } return k.sort(); };
+const backupKeys = () => allKeys().filter(k => !k.startsWith("makro.sync."));   // Anmeldung gehört nicht ins Backup
 const fmtDate = t => new Date(t).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
 function backupData() {
-  const data = {}; for (const k of allKeys()) data[k] = localStorage.getItem(k);
+  const data = {}; for (const k of backupKeys()) data[k] = localStorage.getItem(k);
   return { app: "Makro", format: 1, version: APP_VERSION, created: new Date().toISOString(), data };
 }
 async function saveBackup() {
@@ -218,8 +219,8 @@ function restoreBackup(file) {
     if (!b || b.app !== "Makro" || !b.data || typeof b.data !== "object") { toast("Das ist keine Makro-Backup-Datei"); return; }
     const n = Object.keys(b.data).length;
     if (!confirm(`Backup vom ${fmtDate(b.created)} laden?\n\nAlle aktuellen Daten in der App werden durch das Backup ersetzt (${n} Bereiche).`)) return;
-    for (const k of allKeys()) localStorage.removeItem(k);
-    for (const [k, v] of Object.entries(b.data)) if (k.startsWith("makro.") && typeof v === "string") localStorage.setItem(k, v);
+    for (const k of backupKeys()) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(b.data)) if (k.startsWith("makro.") && !k.startsWith("makro.sync.") && typeof v === "string") localStorage.setItem(k, v);
     try { localStorage.setItem(BACKUP_KEY, String(Date.now())); } catch (e) {}
     toast("Backup geladen – App startet neu …");
     setTimeout(() => location.reload(), 900);
@@ -232,9 +233,13 @@ function renderSettings() {
   const days = last ? Math.floor((Date.now() - last) / 864e5) : null;
   const kb = Math.max(1, Math.round(storageSize() / 1024));
   const row = (icon, title, sub, id, cls = "") => `<button class="set-row ${cls}" id="${id}"><span class="set-ic">${ic(icon)}</span><span class="set-main"><b>${title}</b><small>${sub}</small></span><span class="set-ch">›</span></button>`;
+  const acc = isLoggedIn();
   $("setBody").innerHTML = `
-    <div class="set-status ${days === null || days > 7 ? "warn" : "ok"}">${ic("shield")}<div><b>${days === null ? "Noch kein Backup" : days === 0 ? "Backup heute gespeichert" : `Letztes Backup vor ${days} ${days === 1 ? "Tag" : "Tagen"}`}</b>
-      <small>${days === null || days > 7 ? "Deine Daten liegen nur in Safari auf diesem Gerät. Speichere ein Backup, z. B. in iCloud Drive." : "Gut so – am besten ca. einmal pro Woche."}</small></div></div>
+    <div class="set-cap">Konto</div>
+    ${accountHTML(row)}
+    <div class="set-cap">Backup</div>
+    ${acc ? "" : `<div class="set-status ${days === null || days > 7 ? "warn" : "ok"}">${ic("shield")}<div><b>${days === null ? "Noch kein Backup" : days === 0 ? "Backup heute gespeichert" : `Letztes Backup vor ${days} ${days === 1 ? "Tag" : "Tagen"}`}</b>
+      <small>${days === null || days > 7 ? "Deine Daten liegen nur auf diesem Gerät. Leg ein Konto an oder speichere ein Backup, z. B. in iCloud Drive." : "Gut so – am besten ca. einmal pro Woche."}</small></div></div>`}
     <div class="set-group">
       ${row("download", "Backup speichern", "Als Datei sichern – z. B. „In Dateien sichern“ › iCloud Drive", "setSave")}
       ${row("upload", "Backup laden", "Daten aus einer Backup-Datei wiederherstellen", "setLoad")}
@@ -252,8 +257,10 @@ function renderSettings() {
       ${row("moon", "Erscheinungsbild", THEMES.find(x => x[0] === curTheme())[1], "setTheme")}
       ${row("sparkles", "Einführung ansehen", "Die kurze Tour vom ersten Start", "setOnb")}
     </div>
-    <div class="set-group">${row("trash", "Alle Daten löschen", "Setzt die App komplett zurück", "setWipe", "danger")}</div>
-    <p class="set-foot">Makro · Version ${APP_VERSION}<br>Alle Daten bleiben auf deinem Gerät – nichts wird hochgeladen.</p>`;
+    <div class="set-group">${row("trash", "Alle Daten auf diesem Gerät löschen", acc ? "Meldet dich ab – dein Konto bleibt erhalten" : "Setzt die App komplett zurück", "setWipe", "danger")}
+      ${acc ? row("trash", "Konto löschen", "Löscht dein Konto und alle Daten darin endgültig", "accDel", "danger") : ""}</div>
+    <p class="set-foot">Makro · Version ${APP_VERSION}<br>${acc ? "Deine Daten liegen auf diesem Gerät und verschlüsselt übertragen in deinem Konto (Server in der Schweiz)." : "Ohne Konto bleiben alle Daten auf deinem Gerät – nichts wird hochgeladen."}</p>`;
+  bindAccount();
   $("setSave").onclick = saveBackup;
   $("setLoad").onclick = () => { $("restoreIn").value = ""; $("restoreIn").click(); };
   $("setProfile").onclick = () => { $("setSheet").classList.remove("open"); openCalc(); };
@@ -262,8 +269,11 @@ function renderSettings() {
   $("setTheme").onclick = () => { const i = THEMES.findIndex(x => x[0] === curTheme()); const t = THEMES[(i + 1) % THEMES.length][0]; localStorage.setItem("makro.theme", t); applyTheme(t); renderSettings(); };
   $("setOnb").onclick = () => { $("setSheet").classList.remove("open"); openOnboarding(); };
   $("setWipe").onclick = () => {
-    if (!confirm("Wirklich ALLE Daten löschen? Produkte, Kühlschrank, Mahlzeiten, Einträge und Gewicht sind dann weg.")) return;
-    if (!confirm("Letzte Sicherheitsabfrage: Hast du ein Backup? Löschen kann nicht rückgängig gemacht werden.")) return;
+    if (acc) { if (!confirm("Alle Daten auf diesem Gerät löschen und abmelden? Dein Konto und die Daten darin bleiben erhalten – nach dem Anmelden sind sie wieder da.")) return; }
+    else {
+      if (!confirm("Wirklich ALLE Daten löschen? Produkte, Kühlschrank, Mahlzeiten, Einträge und Gewicht sind dann weg.")) return;
+      if (!confirm("Letzte Sicherheitsabfrage: Hast du ein Backup? Löschen kann nicht rückgängig gemacht werden.")) return;
+    }
     for (const k of allKeys()) localStorage.removeItem(k);
     localStorage.removeItem(BACKUP_KEY);
     toast("Alle Daten gelöscht"); setTimeout(() => location.reload(), 700);
@@ -277,15 +287,14 @@ $("setClose").onclick = () => $("setSheet").classList.remove("open");
 $("setSheet").addEventListener("click", e => { if (e.target.id === "setSheet") $("setSheet").classList.remove("open"); });
 $("restoreIn").onchange = () => { const f = $("restoreIn").files[0]; if (f) restoreBackup(f); };
 /* Hinweis, wenn lange kein Backup gemacht wurde (nur wenn es schon Daten gibt) */
+/* Hinweis „Sichere deine Daten mit einem Konto“ (ersetzt den früheren Backup-Hinweis):
+   erst nach 7 Tagen Nutzung, bei „Später“ eine Woche danach erneut, höchstens 3 Mal */
 function updateBackupNudge() {
-  const el = $("backupNudge"), last = +(localStorage.getItem(BACKUP_KEY) || 0);
-  const hasData = products.length + log.length + Object.keys(weights).length >= 5;
-  const due = hasData && (!last || Date.now() - last > 14 * 864e5);
-  const snoozed = +(localStorage.getItem("makro.nudgeSnooze") || 0) > Date.now();
-  el.classList.toggle("show", due && !snoozed);
-  el.innerHTML = `${ic("shield")}<span>${last ? "Dein letztes Backup ist über 2 Wochen alt." : "Sichere deine Daten mit einem Backup."}</span><button id="nudgeGo">Jetzt</button><button id="nudgeX" aria-label="Später">✕</button>`;
-  $("nudgeGo").onclick = () => { openSettings(); };
-  $("nudgeX").onclick = () => { localStorage.setItem("makro.nudgeSnooze", String(Date.now() + 3 * 864e5)); el.classList.remove("show"); };
+  const el = $("backupNudge");
+  el.classList.toggle("show", accountNudgeDue());
+  el.innerHTML = `${ic("cloud")}<span>Sichere deine Daten mit einem Konto – dann sind sie auch auf deinen anderen Geräten da.</span><button id="nudgeGo">Jetzt</button><button id="nudgeX" aria-label="Später">✕</button>`;
+  $("nudgeGo").onclick = () => { accForm = true; el.classList.remove("show"); openSettings(); };
+  $("nudgeX").onclick = () => { snoozeAccountNudge(); el.classList.remove("show"); };
 }
 /* Offline: Service Worker (Datei sw.js liegt neben index.html) */
 if (!IS_NATIVE && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
@@ -297,7 +306,7 @@ try { if (navigator.storage && navigator.storage.persist) navigator.storage.pers
 
 /* ---------- Start ---------- */
 fillIcons();
-updateBackupNudge();
-showTab("heute");
+/* updateBackupNudge() läuft am Ende von 16-konto-sync.js – dort sind Konto-Daten erst verfügbar */
+try { showTab("heute"); } catch (e) { console.error(e); }   // ein Anzeigefehler darf den Rest (z. B. Sync) nicht blockieren
 if (shouldOnboard()) openOnboarding();
 setTimeout(() => { const sp = $("splash"); if (!sp) return; sp.classList.add("hide"); setTimeout(() => sp.remove(), 500); }, 1100);
