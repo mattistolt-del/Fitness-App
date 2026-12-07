@@ -14,7 +14,9 @@
   .exp-chip.soon { background: #fbefdd; color: #8a5a1c; } .exp-chip.bad { background: #fbe4e4; color: #a33a3a; }
   .exp-go { margin-top: 8px; padding-left: 0; }
   .kitchen.flat .xdot { position: absolute; bottom: 9px; left: -1px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; background: #e6a23c; }
-  .kitchen.flat .fgrp.exp-bad .xdot { background: #d9534f; }
+  /* Abgelaufen: grau hinterlegt und ausgegraut statt rotem Punkt */
+  .kitchen.flat .fgrp.exp-bad { background: rgba(120, 124, 132, .2); border-radius: 12px; }
+  .kitchen.flat .fgrp.exp-bad > :not(.fcnt) { filter: grayscale(1); opacity: .5; }
   .exp-row { display: flex; align-items: center; gap: 10px; } .exp-row input { flex: 1; }
   .hint.soon { color: #b0701f; font-weight: 600; } .hint.bad { color: var(--danger); font-weight: 600; }
   .exp-quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }

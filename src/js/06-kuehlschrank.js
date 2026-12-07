@@ -79,7 +79,7 @@ function pieceList(list, cap = 4, noStack = false) {
     const { full, partial } = packageInfo(p), total = Math.max(1, full + (partial ? 1 : 0));
     const key = foodIconKey(p), it = FI[key] || FI.boxGeneric, photo = p.image && !p.icon && usePhotos();
     if (photo && !CUT.get(p.image)) prepCutout(p.image);
-    const d = daysLeft(p.id), ex = d === null ? "" : d <= 0 ? "bad" : d <= 2 ? "soon" : "";
+    const d = daysLeft(p.id), ex = d === null ? "" : d < 0 ? "bad" : d <= 2 ? "soon" : "";   // bad = abgelaufen (gestern oder früher)
     if (isStackable(it) && !noStack) {
       const stacks = Math.min(2, Math.ceil(total / 3));
       let left = total;
@@ -104,7 +104,11 @@ function pieceSVG(pc, x, y, s) {
     if (i < pc.n - 1) g += `<ellipse cx="${r1(cx)}" cy="${r1(yy - it.h * .9 * s + .4)}" rx="${r1(w * .46)}" ry="1.3" fill="#000" opacity=".12"/>`;
   }
   const topY = y - pc.h * s;
-  if (pc.first && pc.ex) g += `<circle cx="${r1(x + 2)}" cy="${r1(topY + 3)}" r="3" fill="${pc.ex === "bad" ? "#d9534f" : "#e6a23c"}" stroke="#fff" stroke-width="1.2"/>`;
+  if (pc.ex === "bad") {   // abgelaufen: grau hinterlegt und ausgegraut
+    const bx = cx - w * .62 - 2, bw = w * 1.24 + 4;
+    g = `<rect x="${r1(bx)}" y="${r1(topY - 3)}" width="${r1(bw)}" height="${r1(y - topY + 5)}" rx="4" fill="#7c8088" opacity=".22"/><g class="pc-exp" style="filter:grayscale(1);opacity:.5">${g}</g>`;
+  }
+  if (pc.first && pc.ex === "soon") g += `<circle cx="${r1(x + 2)}" cy="${r1(topY + 3)}" r="3" fill="#e6a23c" stroke="#fff" stroke-width="1.2"/>`;
   if (pc.first && pc.total > 1 && !pc.shownAll) g += `<g transform="translate(${r1(x + w - 2)} ${r1(y - 5)})"><rect x="-6" y="-5" width="13" height="9" rx="4.5" fill="#1f2937"/><text x=".5" y="1.9" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle" font-family="-apple-system,Helvetica,Arial">${pc.total}×</text></g>`;
   return g;
 }
@@ -261,9 +265,10 @@ function groupHTML(p) {
   const total = full + (partial ? 1 : 0);
   const unit = CUPBOARD_CATS.includes(p.cat) ? 1.0 : (p.cat === "gemuese" || p.cat === "obst") ? .95 : 1.2;
   const badge = total > 1 ? `<span class="fcnt">${total}×</span>` : (partial && !full ? `<span class="fcnt part">½</span>` : "");
-  const d = daysLeft(p.id), ex = d === null ? "" : d <= 0 ? " exp-bad" : d <= 2 ? " exp-soon" : "";
+  const d = daysLeft(p.id), ex = d === null ? "" : d < 0 ? " exp-bad" : d <= 2 ? " exp-soon" : "";
   const pic = p.image && !p.icon && usePhotos() ? photoHTML(p, total, unit) : foodSVG(foodIconKey(p), total, unit);
-  return `<div class="group fgrp${ex}" data-id="${p.id}" title="${esc(p.name)}" aria-label="${esc(p.name)}">${pic}${badge}${ex ? `<span class="xdot"></span>` : ""}</div>`;
+  /* Abgelaufen: Produkt grau hinterlegt (per CSS) · läuft bald ab: oranger Punkt */
+  return `<div class="group fgrp${ex}" data-id="${p.id}" title="${esc(p.name)}${d !== null && d < 0 ? " – abgelaufen" : ""}" aria-label="${esc(p.name)}${d !== null && d < 0 ? ", abgelaufen" : ""}">${pic}${badge}${ex === " exp-soon" ? `<span class="xdot"></span>` : ""}</div>`;
 }
 
 function compHTML(catId, extraClass = "") {
