@@ -108,7 +108,6 @@ function pieceSVG(pc, x, y, s) {
     const bx = cx - w * .62 - 2, bw = w * 1.24 + 4;
     g = `<rect x="${r1(bx)}" y="${r1(topY - 3)}" width="${r1(bw)}" height="${r1(y - topY + 5)}" rx="4" fill="#7c8088" opacity=".22"/><g class="pc-exp" style="filter:grayscale(1);opacity:.5">${g}</g>`;
   }
-  if (pc.first && pc.ex === "soon") g += `<circle cx="${r1(x + 2)}" cy="${r1(topY + 3)}" r="3" fill="#e6a23c" stroke="#fff" stroke-width="1.2"/>`;
   if (pc.first && pc.total > 1 && !pc.shownAll) g += `<g transform="translate(${r1(x + w - 2)} ${r1(y - 5)})"><rect x="-6" y="-5" width="13" height="9" rx="4.5" fill="#1f2937"/><text x=".5" y="1.9" font-size="6.4" font-weight="700" fill="#fff" text-anchor="middle" font-family="-apple-system,Helvetica,Arial">${pc.total}×</text></g>`;
   return g;
 }
@@ -267,8 +266,8 @@ function groupHTML(p) {
   const badge = total > 1 ? `<span class="fcnt">${total}×</span>` : (partial && !full ? `<span class="fcnt part">½</span>` : "");
   const d = daysLeft(p.id), ex = d === null ? "" : d < 0 ? " exp-bad" : d <= 2 ? " exp-soon" : "";
   const pic = p.image && !p.icon && usePhotos() ? photoHTML(p, total, unit) : foodSVG(foodIconKey(p), total, unit);
-  /* Abgelaufen: Produkt grau hinterlegt (per CSS) · läuft bald ab: oranger Punkt */
-  return `<div class="group fgrp${ex}" data-id="${p.id}" title="${esc(p.name)}${d !== null && d < 0 ? " – abgelaufen" : ""}" aria-label="${esc(p.name)}${d !== null && d < 0 ? ", abgelaufen" : ""}">${pic}${badge}${ex === " exp-soon" ? `<span class="xdot"></span>` : ""}</div>`;
+  /* Abgelaufen: Produkt grau hinterlegt (per CSS) – Details zum Datum beim Antippen */
+  return `<div class="group fgrp${ex}" data-id="${p.id}" title="${esc(p.name)}${d !== null && d < 0 ? " – abgelaufen" : ""}" aria-label="${esc(p.name)}${d !== null && d < 0 ? ", abgelaufen" : ""}">${pic}${badge}</div>`;
 }
 
 function compHTML(catId, extraClass = "") {

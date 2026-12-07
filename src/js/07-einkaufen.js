@@ -148,13 +148,21 @@ function refreshStockSheet() {
   $("sExp").value = expiry[p.id] || "";
   $("sExp").disabled = !has;
   $("sExpHint").textContent = !has ? "Nicht im Bestand" : d === null ? "Kein Datum" : expText(d);
-  $("sExpHint").className = "hint " + (d !== null && d <= 0 ? "bad" : d !== null && d <= 2 ? "soon" : "");
+  $("sExpHint").className = "hint " + (d !== null && d < 0 ? "bad" : d !== null && d <= 2 ? "soon" : "");
+  /* Ablaufdatum gut sichtbar oben im Fenster */
+  const datum = expiry[p.id] ? new Date(expiry[p.id] + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "long" }) : "";
+  const eb = $("sExpBanner");
+  eb.style.display = has ? "" : "none";
+  eb.className = "exp-banner " + (d === null ? "none" : d < 0 ? "bad" : d <= 2 ? "soon" : "ok");
+  eb.innerHTML = d === null ? `${ic("timer")}<span><b>Kein Ablaufdatum</b><small>Tippen, um eins einzutragen</small></span>`
+    : `${ic("timer")}<span><b>${d < 0 ? (d === -1 ? "Seit gestern abgelaufen" : `Seit ${-d} Tagen abgelaufen`) : d === 0 ? "Läuft heute ab" : d === 1 ? "Läuft morgen ab" : `Noch ${d} Tage haltbar`}</b><small>Haltbar bis ${datum}${d < 0 ? " – prüf kurz, ob es noch gut ist" : ""}</small></span>`;
   $("sExpQuick").innerHTML = has ? [["Standard", defaultExpDays(p)], ["+3 Tage", 3], ["+1 Woche", 7], ["+1 Monat", 30]].map(([t, n]) => `<button data-xd="${n}">${t}</button>`).join("") : "";
   $("sExpQuick").querySelectorAll("[data-xd]").forEach(b => b.onclick = () => { expiry[p.id] = addDays(+b.dataset.xd); saveStock(); refreshStockSheet(); renderFridge(); });
   const onList = shoplist.some(x => x.pid === p.id && !x.done);
   $("sToList").innerHTML = `${ic("clipboard")} ${onList ? "Steht auf der Liste ✓" : "Auf die Einkaufsliste"}`;
   $("sToList").disabled = onList;
 }
+$("sExpBanner").onclick = () => { const el = $("sExp"); el.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => { try { el.showPicker ? el.showPicker() : el.focus(); } catch (e) { el.focus(); } }, 350); };
 $("sExp").onchange = () => { if ($("sExp").value) expiry[stockId] = $("sExp").value; else delete expiry[stockId]; saveStock(); refreshStockSheet(); renderFridge(); };
 $("sToList").onclick = () => { const p = products.find(x => x.id === stockId); addToList({ pid: p.id, name: p.name, qty: 1 }); refreshStockSheet(); renderFridge(); toast("Auf die Einkaufsliste gesetzt ✓"); };
 function changeStock(delta) {

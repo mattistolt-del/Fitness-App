@@ -86,3 +86,13 @@
   .onb-foot { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; max-width: 520px; width: 100%; margin: 0 auto; }
   @keyframes onbIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 
+
+  /* Ablaufdatum oben im Bestands-Fenster */
+  .exp-banner { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0 10px; padding: 10px 12px; border: 0; border-radius: var(--r-md, 12px); text-align: left; font: inherit; cursor: pointer; }
+  .exp-banner svg.i { flex: none; width: 22px; height: 22px; }
+  .exp-banner span { display: flex; flex-direction: column; gap: 1px; }
+  .exp-banner b { font-size: 16px; } .exp-banner small { font-size: 13px; opacity: .85; }
+  .exp-banner.ok { background: #e7f5ec; color: #2f6b45; }
+  .exp-banner.soon { background: #fbefdd; color: #8a5a1c; }
+  .exp-banner.bad { background: #e9eaed; color: #4b5059; }
+  .exp-banner.none { background: transparent; color: var(--muted, #888); border: 1.5px dashed var(--line, #ddd); }

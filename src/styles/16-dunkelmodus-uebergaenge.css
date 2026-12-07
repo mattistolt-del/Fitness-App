@@ -9,6 +9,7 @@
     .kitchen.flat .fcnt { background: #f1f1ee; color: #111; }
     .kitchen.flat .xdot { border-color: #2a313c; }
     .kitchen.flat .fgrp.exp-bad { background: rgba(200, 205, 215, .14); }
+    .exp-banner.ok { background: #1f3a2a; color: #9fdcb5; } .exp-banner.soon { background: #3a2e1d; color: #f2c27e; } .exp-banner.bad { background: #30343b; color: #c9ced6; }
     .exp-chip.soon, .tag.exp, .set-status.warn, .backup-nudge { background: #3a2e1d; color: #f2c27e; }
     .exp-chip.bad { background: #3d2222; color: #f3a3a3; }
     .tag.veg, .set-status.ok { background: #1f3530; color: #8fd4b6; }
